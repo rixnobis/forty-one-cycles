@@ -19,19 +19,14 @@ inline psyqo::Color rgb(int r, int g, int b) {
     return psyqo::Color{{.r = uint8_t(r), .g = uint8_t(g), .b = uint8_t(b)}};
 }
 
-// 80 three-word primitives = 240 words, under the 255-word node limit.
-template <typename Prim, unsigned CAP>
-struct PrimList {
-    static constexpr unsigned PER = 80;
+// A flat array of fixed fragments, chained PER primitives to a node (under the 255-word node
+// limit). The rect, line and triangle lists below share the storage and the chain() walk.
+template <typename Prim, unsigned PER_, unsigned CAP>
+struct ChainList {
+    static constexpr unsigned PER = PER_;
     psyqo::Fragments::FixedFragment<Prim, PER> frag[(CAP + PER - 1) / PER];
     unsigned n = 0;
     void reset() { n = 0; }
-    Prim* next() {
-        if (n >= CAP) return nullptr;
-        Prim* p = &frag[n / PER].primitives[n % PER];
-        n++;
-        return p;
-    }
     void chain(psyqo::GPU& gpu) {
         unsigned full = n / PER, rem = n % PER;
         for (unsigned i = 0; i < full; i++) {
@@ -42,6 +37,20 @@ struct PrimList {
             frag[full].count = rem;
             gpu.chain(frag[full]);
         }
+    }
+};
+
+// 80 three-word primitives = 240 words.
+template <typename Prim, unsigned CAP>
+struct PrimList : ChainList<Prim, 80, CAP> {
+    using ChainList<Prim, 80, CAP>::frag;
+    using ChainList<Prim, 80, CAP>::n;
+    static constexpr unsigned PER = 80;
+    Prim* next() {
+        if (n >= CAP) return nullptr;
+        Prim* p = &frag[n / PER].primitives[n % PER];
+        n++;
+        return p;
     }
 };
 
@@ -60,11 +69,10 @@ struct RectList : PrimList<psyqo::Prim::Rectangle, CAP> {
 // Streaks are thin flat triangles: GP0 line primitives in a chain stalled the DMA on silicon (SCPH-5501 #3 and
 // SCPH-7001 #5, every variant with lines hung and the same build without them ran on) while Redux drew them.
 template <unsigned CAP>
-struct TriList {
-    static constexpr unsigned PER = 60;  // 4 words each, 240 per node
-    psyqo::Fragments::FixedFragment<psyqo::Prim::Triangle, PER> frag[(CAP + PER - 1) / PER];
-    unsigned n = 0;
-    void reset() { n = 0; }
+struct TriList : ChainList<psyqo::Prim::Triangle, 60, CAP> {  // 4 words each, 240 per node
+    using ChainList<psyqo::Prim::Triangle, 60, CAP>::frag;
+    using ChainList<psyqo::Prim::Triangle, 60, CAP>::n;
+    static constexpr unsigned PER = 60;
     bool add(uint32_t a, uint32_t b, uint32_t c, psyqo::Color col) {
         if (n >= CAP) return false;
         auto& p = frag[n / PER].primitives[n % PER];
@@ -74,17 +82,6 @@ struct TriList {
         p.pointB.packed = b;
         p.pointC.packed = c;
         return true;
-    }
-    void chain(psyqo::GPU& gpu) {
-        unsigned full = n / PER, rem = n % PER;
-        for (unsigned i = 0; i < full; i++) {
-            frag[i].count = PER;
-            gpu.chain(frag[i]);
-        }
-        if (rem) {
-            frag[full].count = rem;
-            gpu.chain(frag[full]);
-        }
     }
 };
 

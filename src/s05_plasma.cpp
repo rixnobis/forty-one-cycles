@@ -5,6 +5,7 @@
 // is rotated by one VRAM-to-VRAM copy per frame inside the chain.
 #include "s05_plasma.hh"
 
+#include "fpslog.hh"
 #include "log.hh"
 #include "handoff.hh"
 #include "psyqo/primitives/quads.hh"
@@ -293,16 +294,7 @@ class Plasma final : public Section {
     void render(Frame& f) override {
         auto& gpu = f.gpu;
         unsigned p = gpu.getParity();
-        if (f.frameNo - m_logFrame >= 64) {
-            uint32_t dt = f.clock.ticks - m_logTicks;
-            if (m_logFrame && dt) {
-                uint32_t fps10 = (f.frameNo - m_logFrame) * 1120 / dt;
-                DEMO_LOG("S5 fps %d.%d at bar %d frac %d\n", int(fps10 / 10), int(fps10 % 10), f.clock.bar,
-                                  f.clock.frac);
-            }
-            m_logFrame = f.frameNo;
-            m_logTicks = f.clock.ticks;
-        }
+        logFps(f, "S5", 64, m_logFrame, m_logTicks);
         cycler().prepare(f);
         bool ready = cycler().textureReady() || cycler().buildStep(f, 32);  // only without prewarm()
 

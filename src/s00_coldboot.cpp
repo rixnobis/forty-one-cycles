@@ -3,6 +3,7 @@
 // folds every row onto the centre line. The 40 dots left on that line are the hand-off to S1.
 #include "demo.hh"
 #include "handoff.hh"
+#include "phosphor.hh"
 #include "s00_glyphs.hh"
 #include "s00_rects.hh"
 
@@ -15,17 +16,6 @@ constexpr char TITLE[TITLE_LEN + 1] = "FORTY-ONE CYCLES";
 constexpr int TITLE_X = 16, TITLE_Y = 110, GLYPH_PITCH = 18;
 constexpr int TITLE_ROW_LO = 13, TITLE_ROW_HI = 16;  // grid rows hidden under the title
 constexpr int LINE_Y = 120;
-
-inline int clampi(int v, int lo, int hi) { return v < lo ? lo : (v > hi ? hi : v); }
-
-// phosphor green at brightness b (0..255), then pushed toward white by w (0..255)
-inline psyqo::Color phosphor(int b, int w) {
-    int r = (b * 45) >> 8, g = b, bl = (b * 60) >> 8;
-    r += ((255 - r) * w) >> 9;
-    g += ((255 - g) * w) >> 9;
-    bl += ((255 - bl) * w) >> 9;
-    return rgb(r, g, bl);
-}
 
 class ColdBoot final : public Section {
   public:

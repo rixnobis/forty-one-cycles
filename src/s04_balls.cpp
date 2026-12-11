@@ -1,6 +1,7 @@
 // Section 4: VECTOR BALLS (bars 49-64). See s04_balls.hh for the reusable ball field.
 #include "s04_balls.hh"
 
+#include "fpslog.hh"
 #include "log.hh"
 #include "handoff.hh"
 #include "psyqo/fixed-point.hh"
@@ -486,17 +487,7 @@ class BallsSection final : public Section {
     void render(Frame& f) override {
         if (!m_field.ready()) m_field.init(f);
         unsigned parity = f.gpu.getParity();
-        // serial: rendered frames per music second (112 ticks), measured over 64 frames
-        if (f.frameNo - m_logFrame >= 64) {
-            uint32_t dt = f.clock.ticks - m_logTicks;
-            if (m_logFrame && dt) {
-                uint32_t fps10 = (f.frameNo - m_logFrame) * 1120 / dt;
-                DEMO_LOG("S4 fps %d.%d at bar %d frac %d\n", int(fps10 / 10), int(fps10 % 10), f.clock.bar,
-                                  f.clock.frac);
-            }
-            m_logFrame = f.frameNo;
-            m_logTicks = f.clock.ticks;
-        }
+        logFps(f, "S4", 64, m_logFrame, m_logTicks);
         int32_t t = clampi(m_rel * 2, 0, 256);
         auto mix = [&](int ch, int32_t dark) { return (ch * (256 - t) + dark * t) >> 8; };
         int32_t fl = m_field.flash >> 2;

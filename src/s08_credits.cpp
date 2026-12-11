@@ -5,6 +5,7 @@
 #include "log.hh"
 #include "demo.hh"
 #include "handoff.hh"
+#include "phosphor.hh"
 #include "s00_glyphs.hh"
 #include "s00_rects.hh"
 #include "s07_scene.hh"
@@ -30,16 +31,6 @@ constexpr Line kLines[] = {
     {"2026", 192, 16, 16},
 };
 constexpr unsigned kNumLines = sizeof(kLines) / sizeof(kLines[0]);
-
-inline int clampi(int v, int lo, int hi) { return v < lo ? lo : (v > hi ? hi : v); }
-
-inline psyqo::Color phosphor(int b, int w) {
-    int r = (b * 45) >> 8, g = b, bl = (b * 60) >> 8;
-    r += ((255 - r) * w) >> 9;
-    g += ((255 - g) * w) >> 9;
-    bl += ((255 - bl) * w) >> 9;
-    return rgb(r, g, bl);
-}
 
 class Credits final : public Section {
   public:

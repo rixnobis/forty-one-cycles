@@ -10,3 +10,4 @@ tools/megademo-cued.mid
 *.dep
 tools/megademo-cued.mml
 forty-one.elf
+.cache/

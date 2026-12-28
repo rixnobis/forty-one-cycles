@@ -14,7 +14,7 @@
 #include "psyqo/trigonometry.hh"
 
 extern "C" {
-#include "psmplayer/psmplayer.h"
+#include "players/psmplayer/psmplayer.h"
 extern const uint8_t _binary_music_psm_start[];
 extern const uint8_t _binary_music_psm_end[];
 extern const uint8_t _binary_music_vab_start[];

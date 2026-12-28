@@ -2,7 +2,7 @@ TARGET = forty-one
 TYPE = ps-exe
 
 SRCS = \
-nugget/psmplayer/psmplayer.c \
+nugget/players/psmplayer/psmplayer.c \
 assets-psm.o \
 assets-vab.o \
 src/main.cpp \

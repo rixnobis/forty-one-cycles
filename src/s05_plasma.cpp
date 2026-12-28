@@ -132,7 +132,7 @@ bool Cycler::buildStep(psyqo::GPU& gpu, psyqo::Trig<>& trig, unsigned rows) {
     for (unsigned r = 0; r < n; r++) computeRow(m_row + r);
     gpu.waitChainIdle();
     gpu.uploadToVRAM(reinterpret_cast<const uint16_t*>(&g_tex[m_row * TEX_W]),
-                       psyqo::Rect{TEX_X, TEX_Y + int(m_row), TEX_W / 2, int(n)});
+                       psyqo::Rect{TEX_X, int16_t(TEX_Y + m_row), TEX_W / 2, int16_t(n)});
     m_row += n;
     return m_row >= 128;
 }

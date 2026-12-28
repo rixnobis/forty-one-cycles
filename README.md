@@ -14,6 +14,10 @@ sectors itself: our own text and logo, no Sony data, so the logo screen reads FO
 Overlay off: `make EXTRA=-DNO_OVERLAY`. Release (no overlay, no serial trace, so it runs with nothing reading the serial port): `make EXTRA="-DNO_OVERLAY -DNO_LOG"`. Note mirror mask override: `make MIRROR_MASK=0x...`
 (bit n = MIDI channel n, 0-based).
 
+clangd works without setting anything up: `compile_flags.txt` and `.clangd` have the flags. It needs the submodules,
+`mipsel-none-elf-g++` on `PATH` (a link to `mipsel-linux-gnu-g++` with that name will do),
+and an editor that passes `--query-driver=**/mipsel-*-g*` to clangd, as `.vscode/` does.
+
 ## Music
 
 `tools/build-music.sh` regenerates `assets/forty-one.{psm,vab}` from `tools/compose.py`.
